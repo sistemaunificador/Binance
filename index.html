@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BTCUSDT</title>
+
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #111;
+        }
+
+        #chart {
+            width: 100vw;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chart"></div>
+
+<script>
+
+const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+    layout: {
+        background: { color: '#111' },
+        textColor: '#DDD',
+    },
+    width: window.innerWidth,
+    height: window.innerHeight
+});
+
+const candleSeries = chart.addCandlestickSeries();
+
+let candleData = [];
+
+const socket = new WebSocket(
+    'wss://stream.binance.com:9443/ws/btcusdt@kline_1m'
+);
+
+socket.onmessage = function(event)
+{
+    const message = JSON.parse(event.data);
+
+    const k = message.k;
+
+    const candle = {
+        time: k.t / 1000,
+        open: parseFloat(k.o),
+        high: parseFloat(k.h),
+        low: parseFloat(k.l),
+        close: parseFloat(k.c)
+    };
+
+    candleSeries.update(candle);
+};
+
+</script>
+
+</body>
+</html>
